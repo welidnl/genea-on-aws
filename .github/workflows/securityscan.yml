@@ -1,0 +1,16 @@
+name: Workflow Security Scan
+on:
+  pull_request:
+    paths: ['.github/workflows/**']
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jpr5/sentinel@v1
+        id: scan
+        with:
+          severity: high
+          fail-on-findings: true

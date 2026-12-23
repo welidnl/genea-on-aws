@@ -16,7 +16,7 @@ resource "aws_iam_role" "github_actions" {
           "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
         }
         StringLike = {
-          "token.actions.githubusercontent.com:sub" = "repo:welidnl@138523835/ecs-project@1472140313:*"
+          "token.actions.githubusercontent.com:sub" = "repo:welidnl@138523835/genea-on-aws@1472140313:*"
         }
       }
     }]
