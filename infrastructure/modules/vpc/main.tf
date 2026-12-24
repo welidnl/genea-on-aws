@@ -6,45 +6,40 @@ resource "aws_vpc" "vpc" {
   }
 }
 
-resource "aws_subnet" "public-subnet1" {
+resource "aws_subnet" "public" {
+  count             = length(var.public_subnet_cidrs)
   vpc_id            = aws_vpc.vpc.id
-  cidr_block        = var.subnet1-cidr_block
-  availability_zone = "eu-west-2a"
+  cidr_block        = var.public_subnet_cidrs[count.index]
+  availability_zone = var.azs[count.index]
 
   tags = {
-    name = "${var.project-name}-subnet1"
+    Name = "${var.project-name}-public-subnet${count.index + 1}"
   }
 }
 
-resource "aws_subnet" "public-subnet2" {
+resource "aws_subnet" "private" {
+  count             = length(var.private_subnet_cidrs)
   vpc_id            = aws_vpc.vpc.id
-  cidr_block        = var.subnet2-cidr_block
-  availability_zone = "eu-west-2b"
+  cidr_block        = var.private_subnet_cidrs[count.index]
+  availability_zone = var.azs[count.index]
 
   tags = {
-    name = "${var.project-name}-subnet2"
+    Name = "${var.project-name}-private-subnet${count.index + 1}"
   }
 }
 
-resource "aws_subnet" "private-subnet" {
-  vpc_id            = aws_vpc.vpc.id
-  cidr_block        = var.private-subnet-cidr_block
-  availability_zone = "eu-west-2a"
-
-  tags = {
-    Name = "${var.project-name}-private-subnet"
-  }
+resource "aws_route_table_association" "public" {
+  count          = length(aws_subnet.public)
+  subnet_id      = aws_subnet.public[count.index].id
+  route_table_id = aws_route_table.route-table.id
 }
 
-resource "aws_subnet" "private-subnet2" {
-  vpc_id            = aws_vpc.vpc.id
-  cidr_block        = var.private-subnet2-cidr_block # e.g. 10.0.4.0/24
-  availability_zone = "eu-west-2b"
-
-  tags = {
-    Name = "${var.project-name}-private-subnet2"
-  }
+resource "aws_route_table_association" "private" {
+  count          = length(aws_subnet.private)
+  subnet_id      = aws_subnet.private[count.index].id
+  route_table_id = aws_route_table.private-route-table.id
 }
+
 
 resource "aws_internet_gateway" "internet-gw" {
   vpc_id = aws_vpc.vpc.id
@@ -67,17 +62,6 @@ resource "aws_route_table" "route-table" {
   }
 }
 
-resource "aws_route_table_association" "rt_subnet1_assoc" {
-  subnet_id      = aws_subnet.public-subnet1.id
-  route_table_id = aws_route_table.route-table.id
-}
-
-resource "aws_route_table_association" "rt_subnet2_assoc" {
-  subnet_id      = aws_subnet.public-subnet2.id
-  route_table_id = aws_route_table.route-table.id
-}
-
-
 
 resource "aws_eip" "nat-eip" {
   domain = "vpc"
@@ -97,7 +81,7 @@ resource "aws_eip" "nat2-eip" {
 
 resource "aws_nat_gateway" "nat-gw" {
   allocation_id = aws_eip.nat-eip.id
-  subnet_id     = aws_subnet.public-subnet1.id
+  subnet_id     = aws_subnet.public[0].id
 
   tags = {
     Name = "${var.project-name}-nat"
@@ -108,7 +92,7 @@ resource "aws_nat_gateway" "nat-gw" {
 
 resource "aws_nat_gateway" "nat-gw2" {
   allocation_id = aws_eip.nat2-eip.id
-  subnet_id     = aws_subnet.public-subnet2.id
+  subnet_id     = aws_subnet.public[1].id
 
   tags = {
     Name = "${var.project-name}-nat2"
@@ -131,14 +115,5 @@ resource "aws_route_table" "private-route-table" {
   }
 }
 
-resource "aws_route_table_association" "rt_private_subnet1_assoc" {
-  subnet_id      = aws_subnet.private-subnet.id
-  route_table_id = aws_route_table.private-route-table.id
-}
-
-resource "aws_route_table_association" "rt_private_subnet2_assoc" {
-  subnet_id      = aws_subnet.private-subnet2.id
-  route_table_id = aws_route_table.private-route-table.id
-}
 
 

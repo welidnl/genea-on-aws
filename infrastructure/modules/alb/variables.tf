@@ -8,12 +8,8 @@ variable "vpc_id" {
   type = string
 }
 
-variable "subnet1-id" {
-  type = string
-}
-
-variable "subnet2-id" {
-  type = string
+variable "public_subnet_ids" {
+  type = list(string)
 }
 
 variable "aws_acm_certificate" {

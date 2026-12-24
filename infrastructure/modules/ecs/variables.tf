@@ -29,14 +29,10 @@ variable "vpc_id" {
 variable "alb-sg-id" {
   type = string
 }
-
-variable "private-subnet-id" {
-  type = string
+variable "private_subnet_ids" {
+  type = list(string)
 }
 
-variable "private-subnet2-id" {
-  type = string
-}
 
 variable "target-group-arn" {
   type = string

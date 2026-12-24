@@ -4,29 +4,21 @@ variable "project-name" {
   description = "Name of the project used to tag resources"
 }
 
+variable "azs" {
+  type    = list(string)
+}
+
 variable "vpc-cidr_block" {
   type    = string
   default = "10.0.0.0/16"
 }
 
-variable "subnet1-cidr_block" {
-  type    = string
-  default = "10.0.0.0/24"
+variable "public_subnet_cidrs" {
+  type    = list(string)
 }
 
-variable "subnet2-cidr_block" {
-  type    = string
-  default = "10.0.1.0/24"
-}
-
-variable "private-subnet-cidr_block" {
-  type    = string
-  default = "10.0.2.0/24"
-}
-
-variable "private-subnet2-cidr_block" {
-  type    = string
-  default = "10.0.3.0/24"
+variable "private_subnet_cidrs" {
+  type    = list(string)
 }
 
 variable "rt-cidr_block" {

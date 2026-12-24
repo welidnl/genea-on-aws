@@ -3,6 +3,10 @@ variable "region" {
   default = "eu-west-2"
 }
 
+variable "azs" {
+  type = list(string)
+}
+
 variable "domain_name" {
   type = string
 }
@@ -15,4 +19,12 @@ variable "project-name" {
 
 variable "role-arn" {
   type = string
+}
+
+variable "public_subnet_cidrs" {
+  type = list(string)
+}
+
+variable "private_subnet_cidrs" {
+  type = list(string)
 }
